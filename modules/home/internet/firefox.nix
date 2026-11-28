@@ -61,6 +61,8 @@ in
           };
           # 安装扩展, 详情: https://nur.nix-community.org/repos/rycee/
           extensions.packages = with pkgs-nur.nur.repos.rycee.firefox-addons; [
+            # 身份验证器
+            auth-helper
             # 简约翻译
             kiss-translator
           ];
