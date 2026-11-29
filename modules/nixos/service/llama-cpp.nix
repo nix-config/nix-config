@@ -20,7 +20,7 @@ in
       {
         services.llama-cpp = {
           enable = true;
-          package = pkgs.llama-cpp.override { cudaSupport = true; };
+          package = pkgs.llama-cpp-cuda;
           settings = lib.mkMerge [
             {
               inherit

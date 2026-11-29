@@ -1,6 +1,9 @@
 boot-nixos *args:
     nh os boot . --diff full --ask {{ args }}
 
+boot-nixos-remote user host *args:
+    nh os boot . --diff full --ask --target-host {{ user }}@{{ host }} {{ args }}
+
 buid-home user *args:
     rom build .#homeConfigurations.{{ user }}.config.home.activationPackage -- --out-link result/home/{{ user }} {{ args }}
 
