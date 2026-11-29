@@ -42,6 +42,7 @@ vars: {
         networking.networkmanager.enable = true;
         zram.enable = true;
       };
+      internet.rustdesk.enable = true;
       service = {
         frp = {
           enable = true;
@@ -139,7 +140,6 @@ vars: {
           feishu.enable = true;
           firefox.enable = true;
           qq.enable = true;
-          rustdesk.enable = true;
           telegram-desktop.enable = true;
           wechat.enable = true;
           wemeet.enable = true;
