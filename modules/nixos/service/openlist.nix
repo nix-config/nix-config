@@ -10,9 +10,6 @@ let
   enableModule = opts.service.sops-nix.enable;
 in
 {
-  # 首次启动执行:
-  # sudo journalctl -u openlist --no-pager | grep -i "initial password"
-  # 获取初始随机密码后登陆, 在 Web 界面设置密码
   imports = [
     # TODO: NixOS/nixpkgs#543514
     inputs.nur.repos.knightfemale.modules.nixos.openlist
@@ -28,8 +25,8 @@ in
     };
     services.openlist = {
       enable = true;
-      extraPackages = [
-        pkgs.ffmpeg-headless
+      extraPackages = with pkgs; [
+        ffmpeg-headless
       ];
       settings = {
         scheme.address = "0.0.0.0";
