@@ -75,7 +75,6 @@ vars: {
         udiskie.enable = true;
       };
       tool = {
-        clash-verge.enable = true;
         steam.enable = true;
       };
     };

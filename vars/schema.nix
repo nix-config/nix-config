@@ -659,11 +659,6 @@ in
   };
   # 实用工具
   tool = {
-    # Clash 代理客户端
-    clash-verge.enable = {
-      type = bool;
-      default = false;
-    };
     # Steam 游戏平台
     steam.enable = {
       type = bool;
