@@ -495,6 +495,11 @@ in
         default = "podman";
       };
     };
+    # dae 透明代理 + doona Web 面板
+    dae.enable = {
+      type = bool;
+      default = false;
+    };
     # 内网穿透工具
     frp = {
       enable = {

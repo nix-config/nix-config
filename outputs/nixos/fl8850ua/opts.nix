@@ -44,6 +44,7 @@ vars: {
       };
       internet.rustdesk.enable = true;
       service = {
+        dae.enable = true;
         frp = {
           enable = true;
           role = "client";
