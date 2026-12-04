@@ -36,5 +36,9 @@ in
         hash = "sha256-jFLMtcu/YK7gFoRnsveHyOocLk9Bpk1nmpCzfNwdrTw=";
       }
     ];
+    settings = {
+      mosaic_detection_model = "v4-accurate";
+      mosaic_restoration_model = "basicvsrpp-generic_v1.2_full";
+    };
   };
 }

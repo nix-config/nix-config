@@ -16,7 +16,7 @@
       settings = {
         plugins = [
           "billion-context@0.1.218"
-          "oh-my-opencode-slim@3.0.8"
+          "oh-my-opencode-slim@3.0.9"
         ];
         compaction.auto = false;
       };

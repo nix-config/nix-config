@@ -21,7 +21,10 @@ vars: {
         nix-ld.enable = true;
         sudo-rs.enable = true;
       };
-      display.desktop.enable = true;
+      display = {
+        desktop.enable = true;
+        font.enable = true;
+      };
       environment.i18n.type = "zh-cn";
       hardware = {
         boot-loader.type = "wsl";
