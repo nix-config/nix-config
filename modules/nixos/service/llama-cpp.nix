@@ -8,9 +8,10 @@ let
   gpuType = opts.hardware.graphics.type;
   enableModule = (gpuType == "nvidia") || (gpuType == "nvidia-open");
   inherit (opts.service.llama-cpp)
-    extraSettings
     host
     port
+    modelSettings
+    extraSettings
     ;
   isWsl = (opts.hardware.boot-loader.type == "wsl");
 in
@@ -21,13 +22,14 @@ in
         services.llama-cpp = {
           enable = true;
           package = pkgs.llama-cpp-cuda;
-          settings = lib.mkMerge [
+          settings = lib.attrsets.mergeAttrsList [
             {
               inherit
                 host
                 port
                 ;
             }
+            modelSettings
             extraSettings
           ];
           # 是否开放防火墙端口

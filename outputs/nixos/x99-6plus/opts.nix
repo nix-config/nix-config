@@ -46,7 +46,24 @@ vars: {
         };
         llama-cpp = {
           enable = true;
-          extraSettings = vars.llamaCppSettings."qwen3.8-27b";
+          extraSettings = {
+            api-key = "1";
+            model = "/mnt/data/huggingface/0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF/RVN-Q4_K_M-multilingual.gguf";
+            mmproj = "/mnt/data/huggingface/0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF/mmproj-Qwen3.8-27B-Q8_0.gguf";
+            load-mode = "none";
+            n-gpu-layers = "all";
+            flash-attn = "on";
+            split-mode = "tensor";
+            tensor-split = "1,1";
+            cache-type-k = "q8_0";
+            cache-type-v = "q8_0";
+            cache-ram = 16384;
+            batch-size = 2048;
+            ubatch-size = 512;
+            parallel = 1;
+            jinja = true;
+          };
+          modelSettings = vars.llama-cpp.modelSettings.qwen3-8-27b;
         };
         openssh.enable = true;
         sops-nix.enable = true;
