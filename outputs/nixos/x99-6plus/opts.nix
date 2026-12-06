@@ -48,8 +48,11 @@ vars: {
           enable = true;
           extraSettings = {
             api-key = "1";
-            model = "/mnt/data/huggingface/0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF/RVN-Q4_K_M-multilingual.gguf";
-            mmproj = "/mnt/data/huggingface/0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF/mmproj-Qwen3.8-27B-Q8_0.gguf";
+            model = "/mnt/data/huggingface/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF/Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf";
+            mmproj = "/mnt/data/huggingface/unsloth/Qwen4-35B-A3B-GGUF/mmproj-F16.gguf";
+            override-tensor = "per_layer_token_embd=CPU";
+            lazy-mode = "off";
+            ctx-size = 262144;
             load-mode = "none";
             n-gpu-layers = "all";
             flash-attn = "on";
@@ -63,7 +66,7 @@ vars: {
             parallel = 1;
             jinja = true;
           };
-          modelSettings = vars.llama-cpp.modelSettings.qwen3-8-27b;
+          modelSettings = vars.llama-cpp.modelSettings.qwen4-35b-a3b;
         };
         openssh.enable = true;
         sops-nix.enable = true;
