@@ -15,7 +15,7 @@
       enableMcpIntegration = true;
       settings = {
         plugins = [
-          "billion-context@0.1.218"
+          "billion-context@0.1.219"
           "oh-my-opencode-slim@3.0.9"
         ];
         compaction.auto = false;

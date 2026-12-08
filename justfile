@@ -18,7 +18,7 @@ format:
     treefmt .
 
 show:
-    fsn
+    nix flake show
 
 switch-home *args:
     nh home switch . --diff full --ask {{ args }}
