@@ -115,10 +115,6 @@ vars: {
             name = "骑士姬";
             email = "2067834160@qq.com";
           };
-          mcp = {
-            enable = true;
-            enabledMcps = [ "all" ];
-          };
           opencode.enable = true;
           ssh = {
             enable = true;

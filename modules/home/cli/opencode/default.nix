@@ -12,7 +12,6 @@
         nodejs
         python3
       ];
-      enableMcpIntegration = true;
       settings = {
         plugins = [
           "billion-context@0.1.219"

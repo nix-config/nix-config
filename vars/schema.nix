@@ -94,21 +94,6 @@ in
         };
       };
     };
-    # MCP 服务器
-    mcp = {
-      enable = {
-        type = bool;
-        default = false;
-      };
-      # 启用的 MCP, 含 "all" 为全部开启
-      enabledMcps = {
-        type = listOf (enum [
-          "all"
-          "mcp-nixos"
-        ]);
-        default = [ ];
-      };
-    };
     # Nix CLI 助手, 自动清理旧一代系统配置
     nh.enable = {
       type = bool;

@@ -90,10 +90,6 @@ vars: {
             name = "骑士姬";
             email = "2067834160@qq.com";
           };
-          mcp = {
-            enable = true;
-            enabledMcps = [ "all" ];
-          };
           nvitop.enable = true;
           opencode.enable = true;
           ssh = {

@@ -11,10 +11,6 @@ vars: {
       nixConfigPath = "/home/ubuntu/workspace/nix-config";
       cli = {
         direnv.enable = true;
-        mcp = {
-          enable = true;
-          enabledMcps = [ "all" ];
-        };
         opencode.enable = true;
         zellij.enable = true;
       };

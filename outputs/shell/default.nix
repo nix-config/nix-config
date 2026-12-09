@@ -13,6 +13,7 @@ in
       flake-show-ng
       just
       just-lsp
+      mcp-nixos
       nixd
       nixfmt
       nixfmt-tree
