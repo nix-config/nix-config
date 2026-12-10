@@ -1,51 +1,43 @@
 {
-  lib,
   pkgs,
   opts,
   ...
 }:
 let
   gpuType = opts.hardware.graphics.type;
-  enableModule = (gpuType == "nvidia") || (gpuType == "nvidia-open");
+  isNvidia = (gpuType == "nvidia") || (gpuType == "nvidia-open");
   inherit (opts.service.comfyui)
     extraArgs
     listen
     models
     port
     ;
-  isWsl = (opts.hardware.boot-loader.type == "wsl");
   # torch/triton/torchvision 换成预编译 CUDA wheel, 避免源码构建 CUDA torch
   package = pkgs.comfyui.override {
-    python3 = pkgs.python3.override {
-      packageOverrides = _final: prev: {
-        torch = prev.torch-bin;
-        triton = prev.triton-bin;
-        torchvision = prev.torchvision-bin;
-      };
-    };
+    python3 =
+      if isNvidia then
+        (pkgs.python3Packages.overrideScope (
+          final: prev: {
+            torch = prev.torch-bin;
+            torchvision = prev.torchvision-bin;
+            triton = prev.triton-bin;
+          }
+        )).python
+      else
+        pkgs.python3;
   };
 in
 {
-  config = lib.mkIf enableModule (
-    lib.mkMerge [
-      {
-        services.comfyui = {
-          enable = true;
-          inherit package;
-          inherit
-            extraArgs
-            listen
-            models
-            port
-            ;
-        };
-      }
-      (lib.optionalAttrs isWsl {
-        systemd.services.comfyui = {
-          environment.LD_LIBRARY_PATH = "/run/opengl-driver/lib";
-          serviceConfig.DeviceAllow = [ "/dev/dxg rwm" ];
-        };
-      })
-    ]
-  );
+  config = {
+    services.comfyui = {
+      enable = true;
+      inherit package;
+      inherit
+        extraArgs
+        listen
+        models
+        port
+        ;
+    };
+  };
 }

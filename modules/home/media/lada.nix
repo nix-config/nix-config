@@ -9,13 +9,19 @@ let
   isNvidia = (gpuType == "nvidia") || (gpuType == "nvidia-open");
   # torch/torchvision 换成预编译 CUDA wheel, 避免源码构建 CUDA torch
   package =
-    if isNvidia then
-      pkgs.lada.override {
-        torch = pkgs.python314Packages.torch-bin;
-        torchvision = pkgs.python314Packages.torchvision-bin;
-      }
-    else
-      pkgs.lada;
+    let
+      python =
+        if isNvidia then
+          pkgs.python314Packages.overrideScope (
+            final: prev: {
+              torch = prev.torch-bin;
+              torchvision = prev.torchvision-bin;
+            }
+          )
+        else
+          pkgs.python314Packages;
+    in
+    python.toPythonApplication python.lada;
 in
 {
   imports = [

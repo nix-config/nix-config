@@ -41,6 +41,7 @@ in
       })
       (lib.optionalAttrs isWsl {
         environment.sessionVariables.LD_LIBRARY_PATH = [ "/run/opengl-driver/lib/" ];
+        systemd.globalEnvironment.LD_LIBRARY_PATH = "/run/opengl-driver/lib";
       })
     ]
   );
