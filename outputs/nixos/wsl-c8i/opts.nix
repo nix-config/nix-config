@@ -9,6 +9,7 @@ vars: {
       stateVersion = "26.05";
       nixConfigPath = "/home/admin/workspace/nix-config";
       cli = {
+        flake-show-ng.enable = true;
         nix = {
           substituters = [
             "https://nix-community.cachix.org"

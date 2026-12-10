@@ -72,6 +72,11 @@ in
       type = bool;
       default = false;
     };
+    # flake 输出全量树查看工具
+    flake-show-ng.enable = {
+      type = bool;
+      default = false;
+    };
     # 命令行模糊搜索工具
     fzf.enable = {
       type = bool;
