@@ -1,0 +1,49 @@
+--- a/common/subscription/subscription.go
++++ b/common/subscription/subscription.go
+@@ -64,11 +64,46 @@ func ResolveSubscriptionAsBase64(log *logrus.Logger, b []byte) (nodes []string)
+ 		if !isShareLinkLine(line) {
+ 			continue
+ 		}
++		line = normalizeEmbeddedBase64HTTPS(line)
+ 		nodes = append(nodes, line)
+ 	}
+ 	return nodes
+ }
+ 
++func normalizeEmbeddedBase64HTTPS(line string) string {
++	const prefix = "https://"
++	if !strings.HasPrefix(line, prefix) {
++		return line
++	}
++
++	rest := strings.TrimPrefix(line, prefix)
++	if strings.Contains(rest, "@") {
++		return line
++	}
++
++	payload := rest
++	if i := strings.IndexByte(payload, '#'); i >= 0 {
++		payload = payload[:i]
++	}
++	if payload == "" {
++		return line
++	}
++
++	raw, err := common.Base64StdDecode(payload)
++	if err != nil {
++		raw, err = common.Base64UrlDecode(payload)
++	}
++	if err != nil || !strings.Contains(raw, "@") {
++		return line
++	}
++
++	u, err := url.Parse(prefix + raw)
++	if err != nil || u.Host == "" || u.Port() == "" || u.User == nil || u.User.Username() == "" {
++		return line
++	}
++	return u.String()
++}
++
+ // isShareLinkLine reports whether a line is shaped like a share link: a scheme
+ // token, "://", then a non-empty remainder. Cutting the line at the first
+ // "://" anywhere is not enough: an HTML login page (`<a href="https://...">`)
