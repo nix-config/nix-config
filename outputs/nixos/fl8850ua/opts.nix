@@ -135,6 +135,7 @@ vars: {
         internet = {
           feishu.enable = true;
           firefox.enable = true;
+          qbittorrent.enable = true;
           qq.enable = true;
           telegram-desktop.enable = true;
           wechat.enable = true;

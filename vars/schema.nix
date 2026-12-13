@@ -385,6 +385,11 @@ in
       type = bool;
       default = false;
     };
+    # qBittorrent BitTorrent 下载器
+    qbittorrent.enable = {
+      type = bool;
+      default = false;
+    };
     # 腾讯 QQ
     qq.enable = {
       type = bool;
