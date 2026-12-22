@@ -1,0 +1,147 @@
+--- a/cmd/dae-ebpf-audit/main.go
++++ b/cmd/dae-ebpf-audit/main.go
+@@ -18,6 +18,7 @@
+ 
+ 	"github.com/cilium/ebpf"
+ 	"github.com/cilium/ebpf/rlimit"
++	internal "github.com/daeuniverse/dae/pkg/ebpf_internal"
+ )
+ 
+ type daeParam struct {
+@@ -97,10 +98,16 @@
+ 		return fmt.Errorf("remove memlock rlimit: %w", err)
+ 	}
+ 
++	kernelTypes, moduleTypes, btfErr := internal.KernelBTF()
++	if btfErr != nil {
++		return fmt.Errorf("load kernel BTF: %w", btfErr)
++	}
+ 	coll, err := ebpf.NewCollectionWithOptions(spec, ebpf.CollectionOptions{
+ 		Programs: ebpf.ProgramOptions{
+-			LogLevel:     ebpf.LogLevelInstruction,
+-			LogSizeStart: 1 << 20,
++			LogLevel:               ebpf.LogLevelInstruction,
++			LogSizeStart:           1 << 20,
++			KernelTypes:            kernelTypes,
++			ExtraRelocationTargets: moduleTypes,
+ 		},
+ 	})
+ 	if err != nil {
+--- a/control/bpf_utils.go
++++ b/control/bpf_utils.go
+@@ -862,7 +862,16 @@
+ 			len(sub.Programs), len(offloadPrograms), len(sub.Maps), len(tcpRelayOffloadMaps))
+ 	}
+ 
+-	coll, err := ebpf.NewCollection(sub)
++	kernelTypes, moduleTypes, btfErr := internal.KernelBTF()
++	if btfErr != nil {
++		return fmt.Errorf("load kernel BTF: %w", btfErr)
++	}
++	coll, err := ebpf.NewCollectionWithOptions(sub, ebpf.CollectionOptions{
++		Programs: ebpf.ProgramOptions{
++			KernelTypes:            kernelTypes,
++			ExtraRelocationTargets: moduleTypes,
++		},
++	})
+ 	if err != nil {
+ 		return fmt.Errorf("load offload collection: %w", err)
+ 	}
+--- a/control/control_plane.go
++++ b/control/control_plane.go
+@@ -484,8 +484,14 @@
+ 		log.Infof("The loading process takes about 120MB free memory, which will be released after loading. Insufficient memory will cause loading failure.")
+ 	}
+ 	// var bpf bpfObjects
+-	ProgramOptions := ebpf.ProgramOptions{
+-		KernelTypes: nil,
++	ProgramOptions := ebpf.ProgramOptions{}
++	if _bpf == nil {
++		kernelTypes, moduleTypes, btfErr := internal.KernelBTF()
++		if btfErr != nil {
++			return nil, fmt.Errorf("load kernel BTF: %w", btfErr)
++		}
++		ProgramOptions.KernelTypes = kernelTypes
++		ProgramOptions.ExtraRelocationTargets = moduleTypes
+ 	}
+ 	if log.Level == logrus.PanicLevel {
+ 		ProgramOptions.LogLevel = ebpf.LogLevelBranch | ebpf.LogLevelStats
+--- a/control/direct_stats.go
++++ b/control/direct_stats.go
+@@ -683,7 +683,15 @@
+ 			return nil, fmt.Errorf("set direct stats socket mark: %w", err)
+ 		}
+ 	}
++	kernelTypes, moduleTypes, btfErr := internal.KernelBTF()
++	if btfErr != nil {
++		return nil, fmt.Errorf("load kernel BTF: %w", btfErr)
++	}
+ 	coll, err := ebpf.NewCollectionWithOptions(spec, ebpf.CollectionOptions{
++		Programs: ebpf.ProgramOptions{
++			KernelTypes:            kernelTypes,
++			ExtraRelocationTargets: moduleTypes,
++		},
+ 		MapReplacements: map[string]*ebpf.Map{"conn_state_map": bpf.ConnStateMap},
+ 	})
+ 	if err != nil {
+--- /dev/null
++++ b/pkg/ebpf_internal/kernel_btf.go
+@@ -0,0 +1,41 @@
++package internal
++
++import (
++	"errors"
++	"io/fs"
++	"os"
++	"path/filepath"
++
++	"github.com/cilium/ebpf/btf"
++)
++
++func KernelBTF() (kernel *btf.Spec, modules []*btf.Spec, err error) {
++	cache := btf.NewCache()
++	kernel, err = cache.Kernel()
++	if err != nil {
++		if errors.Is(err, btf.ErrNotSupported) {
++			return nil, nil, nil
++		}
++		return nil, nil, err
++	}
++	entries, err := os.ReadDir("/sys/kernel/btf")
++	if err != nil {
++		if errors.Is(err, fs.ErrNotExist) {
++			return kernel, nil, nil
++		}
++		return nil, nil, err
++	}
++	modules = make([]*btf.Spec, 0, len(entries))
++	for _, entry := range entries {
++		name := entry.Name()
++		if name == "vmlinux" || filepath.Ext(name) != "" {
++			continue
++		}
++		spec, err := cache.Module(name)
++		if err != nil {
++			return nil, nil, err
++		}
++		modules = append(modules, spec)
++	}
++	return kernel, modules, nil
++}
+--- a/trace/trace.go
++++ b/trace/trace.go
+@@ -101,8 +101,14 @@
+ 	}); err != nil {
+ 		return nil, fmt.Errorf("failed to rewrite constants: %w", err)
+ 	}
++	kernelTypes, moduleTypes, btfErr := internal.KernelBTF()
++	if btfErr != nil {
++		return nil, fmt.Errorf("load kernel BTF: %w", btfErr)
++	}
+ 	var opts ebpf.CollectionOptions
+ 	opts.Programs.LogLevel = ebpf.LogLevelInstruction
++	opts.Programs.KernelTypes = kernelTypes
++	opts.Programs.ExtraRelocationTargets = moduleTypes
+ 	objs := bpfObjects{}
+ 	if err := spec.LoadAndAssign(&objs, &opts); err != nil {
+ 		var verifierLog string
