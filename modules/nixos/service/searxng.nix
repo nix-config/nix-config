@@ -33,6 +33,8 @@ in
       };
       environmentFile = config.sops.secrets."searxng.env".path;
       settings = {
+        # wikipedia / wikidata / openstreetmap 引擎要求 User-Agent 带联系方式
+        general.contact_url = "$SEARXNG_CONTACT_URL";
         # 支持的请求格式
         search.formats = [
           "html"

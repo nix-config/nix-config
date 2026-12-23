@@ -13,9 +13,11 @@ vars: {
         nix = {
           substituters = [
             "https://nix-community.cachix.org"
+            "https://nixpkgs-update-cache.nixos.org/"
           ];
           trusted-public-keys = [
             "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+            "nixpkgs-update-cache.nixos.org-1:U8d6wiQecHUPJFSqHN9GSSmNkmdiFW7GW7WNAnHW0SM="
             "remote-build-binary-cache:cjK3U/pAP7CCcBDJk2Xe++jeCmX6crHoBB+wJGs6B5Y="
           ];
         };
@@ -47,6 +49,13 @@ vars: {
               localIP = "localhost";
               localPort = 22;
               remotePort = 2224;
+            }
+            {
+              name = "minecraft-server";
+              type = "tcp";
+              localIP = "localhost";
+              localPort = 25565;
+              remotePort = 25565;
             }
           ];
         };
