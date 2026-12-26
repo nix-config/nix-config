@@ -142,7 +142,6 @@ vars: {
           wemeet.enable = true;
         };
         media = {
-          biu.enable = true;
           kdenlive.enable = true;
           mpv.enable = true;
           obs-studio.enable = true;

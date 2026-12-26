@@ -418,11 +418,6 @@ in
   };
   # 媒体应用
   media = {
-    # Bilibili 音乐播放器
-    biu.enable = {
-      type = bool;
-      default = false;
-    };
     # 视频修复工具
     lada.enable = {
       type = bool;
